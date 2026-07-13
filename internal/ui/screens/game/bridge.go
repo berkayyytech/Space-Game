@@ -258,15 +258,61 @@ LOCAL ORBIT: %s
 }
 
 func (m Model) viewCrew() string {
+	var b strings.Builder
+	b.WriteString(styles.PrimaryStyle.Render("CREW ROSTER") + "\n\n")
+	
+	// Add player as Commander
+	b.WriteString(fmt.Sprintf("%-12s | %-16s | HP: %3.0f%% | Morale: 100%%\n", 
+		styles.WarningStyle.Render("Commander"), m.state.Player.Name, 100.0))
+	b.WriteString(strings.Repeat("-", 60) + "\n")
+
+	for _, c := range m.state.Crew {
+		healthColor := styles.TextStyle
+		if c.Health < 50 {
+			healthColor = styles.WarningStyle
+		}
+		
+		moraleColor := styles.TextStyle
+		if c.Morale < 50 {
+			moraleColor = styles.WarningStyle
+		}
+
+		row := fmt.Sprintf("%-12s | %-16s | HP: %s%% | Morale: %s%%\n",
+			c.Role, c.Name, 
+			healthColor.Render(fmt.Sprintf("%3.0f", c.Health)),
+			moraleColor.Render(fmt.Sprintf("%3.0f", c.Morale)))
+		
+		b.WriteString(row)
+	}
+
 	return styles.ContainerStyle.
 		Width(m.width - 4).
 		Height(m.height - 15).
-		Render(styles.PrimaryStyle.Render("CREW ROSTER") + "\n\n1. Commander " + m.state.Player.Name + " (Status: Optimal)\n")
+		Render(b.String())
 }
 
 func (m Model) viewCargo() string {
+	var b strings.Builder
+	b.WriteString(styles.PrimaryStyle.Render("CARGO HOLD") + "\n\n")
+	b.WriteString(fmt.Sprintf("Credits: %d\n", m.state.Player.Credits))
+	
+	cargo := &m.state.Ship.Cargo
+	b.WriteString(fmt.Sprintf("Capacity: %d / %d slots used\n\n", cargo.CurrentLoad, cargo.Capacity))
+	
+	b.WriteString(fmt.Sprintf("%-20s | %-10s | %-5s\n", "Item", "Category", "Qty"))
+	b.WriteString(strings.Repeat("-", 45) + "\n")
+
+	if len(cargo.Slots) == 0 {
+		b.WriteString(styles.MutedStyle.Render("Cargo hold is empty.\n"))
+	} else {
+		for _, slot := range cargo.Slots {
+			b.WriteString(fmt.Sprintf("%-20s | %-10s | %-5d\n", 
+				slot.Item.Name, slot.Item.Category, slot.Quantity))
+		}
+	}
+
 	return styles.ContainerStyle.
 		Width(m.width - 4).
 		Height(m.height - 15).
-		Render(styles.PrimaryStyle.Render("CARGO HOLD") + "\n\nCredits: " + fmt.Sprintf("%d", m.state.Player.Credits) + "\nEmpty slots: 42/50\n")
+		Render(b.String())
 }

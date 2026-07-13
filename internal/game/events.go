@@ -1,6 +1,9 @@
 package game
 
-import "math/rand"
+import (
+	"fmt"
+	"math/rand"
+)
 
 type Event struct {
 	Title       string
@@ -24,9 +27,9 @@ func GenerateRandomEvent() Event {
 					Effect: func(s *State) string {
 						if s.Ship.Fuel >= 5 {
 							s.Ship.Fuel -= 5
-							creditsFound := rand.Intn(200) + 50
-							s.Player.Credits += creditsFound
-							return "Drone recovered scrap worth credits."
+							scrapFound := rand.Intn(4) + 1
+							s.Ship.Cargo.AddItem(ItemScrapMetal, scrapFound)
+							return fmt.Sprintf("Drone recovered %d Scrap Metal.", scrapFound)
 						}
 						return "Not enough fuel for drone operation."
 					},
